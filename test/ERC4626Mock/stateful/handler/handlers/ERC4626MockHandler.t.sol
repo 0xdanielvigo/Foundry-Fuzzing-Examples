@@ -51,6 +51,61 @@ contract ERC4626MockHandler is Test {
         deposit_unbounded(assets);
     }
 
+
+    // MINT
+    // Unbounded
+    function mint_unbounded(uint256 shares) public {
+        vm.startPrank(user); 
+        uint256 assets = erc4626Mock.previewMint(shares);
+        deal(address(asset), user, assets); 
+ 
+        asset.approve(address(erc4626Mock), assets);
+ 
+        uint256 beforeBalance = asset.balanceOf(user);
+ 
+        erc4626Mock.deposit(assets, user);
+
+        totalAssetsDeposited += assets;
+        totalSharesOwnedByUsers += shares;
+ 
+        assertEq(asset.balanceOf(user), beforeBalance - assets);
+        assertEq(asset.balanceOf(address(erc4626Mock)), assets);
+        assertEq(erc4626Mock.balanceOf(user), shares);
+        vm.stopPrank();
+    }
+
+    // Bounded
+    function mint_bounded(uint256 shares) external {
+        shares = bound(shares, 0, 100e18); 
+        mint_unbounded(shares);
+    }
+
+
+    // WITHDRAW 
+    // Unbounded
+    function withdraw_unbounded(uint256 assets) public {
+        vm.startPrank(user); 
+        uint256 shares = erc4626Mock.previewWithdraw(assets);
+        deal(address(erc4626Mock), user, shares); 
+        //deal(address(asset), address(erc4626Mock), assets); 
+ 
+        erc4626Mock.withdraw(assets, user, user);
+
+        totalAssetsDeposited -= assets;
+        totalSharesOwnedByUsers -= shares;
+ 
+        assertEq(asset.balanceOf(user), assets);
+        assertEq(asset.balanceOf(address(erc4626Mock)), 0);
+        assertEq(erc4626Mock.balanceOf(user), 0);
+        vm.stopPrank();
+    }
+
+    // Bounded
+    function withdraw_bounded(uint256 assets) external {
+        assets = bound(assets, 0, totalAssetsDeposited); 
+        withdraw_unbounded(assets);
+    }
+
     
     
 
