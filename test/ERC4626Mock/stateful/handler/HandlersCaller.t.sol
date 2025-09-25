@@ -30,4 +30,8 @@ contract HandlersCaller is Test {
     function invariant_totalSupply() public view {
         assertEq(erc4626MockHandler.erc4626Mock().totalSupply(), erc4626MockHandler.totalSharesOwnedByUsers());
     }
+
+    function invariant_convertionBetweenAssetsAndSharesIsMaintained() public view {
+        assertEq(erc4626MockHandler.isConvertionMaintainedBetweenAssetsAndShares(), true);
+    }
 }

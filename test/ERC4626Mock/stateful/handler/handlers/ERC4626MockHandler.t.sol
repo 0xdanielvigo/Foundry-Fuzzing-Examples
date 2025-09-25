@@ -18,6 +18,7 @@ contract ERC4626MockHandler is Test {
 
     uint256 public totalAssetsDeposited;
     uint256 public totalSharesOwnedByUsers;
+    bool public isConvertionMaintainedBetweenAssetsAndShares = true; 
 
     constructor(ERC20 _asset, ERC4626Mock _erc4626Mock) {
         asset = _asset;
@@ -128,6 +129,19 @@ contract ERC4626MockHandler is Test {
         uint256 maxShares = erc4626Mock.convertToShares(totalAssetsDeposited);
         shares = bound(shares, 0, maxShares); 
         redeem_unbounded(shares);
+    }
+
+    function setIsConversionMaintainedBetweenAssetsAndShares() public {
+        uint256 assets = erc4626Mock.convertToAssets(totalSharesOwnedByUsers);
+        if (assets != totalAssetsDeposited) {
+            isConvertionMaintainedBetweenAssetsAndShares = false;
+        }
+
+        uint256 shares = erc4626Mock.convertToShares(totalAssetsDeposited);
+        if (shares != totalSharesOwnedByUsers) {
+            isConvertionMaintainedBetweenAssetsAndShares = false;   
+        }
+
     }
 
     
