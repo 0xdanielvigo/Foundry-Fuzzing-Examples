@@ -87,7 +87,6 @@ contract ERC4626MockHandler is Test {
         vm.startPrank(user); 
         uint256 shares = erc4626Mock.previewWithdraw(assets);
         deal(address(erc4626Mock), user, shares); 
-        //deal(address(asset), address(erc4626Mock), assets); 
  
         erc4626Mock.withdraw(assets, user, user);
 
@@ -104,6 +103,31 @@ contract ERC4626MockHandler is Test {
     function withdraw_bounded(uint256 assets) external {
         assets = bound(assets, 0, totalAssetsDeposited); 
         withdraw_unbounded(assets);
+    }
+
+
+    // REDEEM
+    // Unbounded
+    function redeem_unbounded(uint256 shares) public {
+        vm.startPrank(user); 
+        deal(address(erc4626Mock), user, shares); 
+ 
+        uint256 assets = erc4626Mock.redeem(shares, user, user);
+
+        totalAssetsDeposited -= assets;
+        totalSharesOwnedByUsers -= shares;
+ 
+        assertEq(asset.balanceOf(user), assets);
+        assertEq(asset.balanceOf(address(erc4626Mock)), 0);
+        assertEq(erc4626Mock.balanceOf(user), 0);
+        vm.stopPrank();
+    }
+
+    // Bounded
+    function redeeem_bounded(uint256 shares) external {
+        uint256 maxShares = erc4626Mock.convertToShares(totalAssetsDeposited);
+        shares = bound(shares, 0, maxShares); 
+        redeem_unbounded(shares);
     }
 
     
