@@ -1,0 +1,57 @@
+// SPDX-License-Identifier: UNLICENSED
+pragma solidity ^0.8.13;
+
+import {Test} from "forge-std/Test.sol";
+import {ERC4626Mock} from "../../../../../src/ERC4626Mock.sol";
+import {ERC20} from "@openzeppelin/contracts/token/ERC20/ERC20.sol";
+
+contract USDB is ERC20 {
+    constructor() ERC20("USDB Token", "USDB") {}
+}
+
+contract ERC4626MockHandler is Test {
+
+    ERC4626Mock public erc4626Mock;
+    ERC20 public asset; 
+ 
+    address internal user = makeAddr("user");
+
+    uint256 public totalAssetsDeposited;
+    uint256 public totalSharesOwnedByUsers;
+
+    constructor(ERC20 _asset, ERC4626Mock _erc4626Mock) {
+        asset = _asset;
+        erc4626Mock = _erc4626Mock;
+    }
+
+    // DEPOSIT
+    // Unbounded
+    function deposit_unbounded(uint256 assets) public {
+        vm.startPrank(user); 
+        deal(address(asset), user, assets); 
+ 
+        asset.approve(address(erc4626Mock), assets);
+ 
+        uint256 beforeBalance = asset.balanceOf(user);
+ 
+        uint256 shares = erc4626Mock.deposit(assets, user);
+
+        totalAssetsDeposited += assets;
+        totalSharesOwnedByUsers += shares;
+ 
+        assertEq(asset.balanceOf(user), beforeBalance - assets);
+        assertEq(asset.balanceOf(address(erc4626Mock)), assets);
+        assertEq(erc4626Mock.balanceOf(user), shares);
+        vm.stopPrank();
+    }
+
+    // Bounded
+    function deposit_bounded(uint256 assets) external {
+        assets = bound(assets, 0, 100e18); 
+        deposit_unbounded(assets);
+    }
+
+    
+    
+
+}
