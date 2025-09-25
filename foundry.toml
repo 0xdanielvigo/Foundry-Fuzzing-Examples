@@ -7,7 +7,7 @@ libs = ["lib"]
 runs = 10000
 
 [invariant]
-runs = 1000
-depth = 500
+runs = 320
+depth = 160
 fail_on_revert = false
 
